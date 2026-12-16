@@ -246,10 +246,20 @@ body.plain .t-edge { fill: var(--muted); }
   .hero .acts { margin-top: 2rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .hero-trace .t-thread { transform-box: fill-box; transform-origin: left center; animation: thread 1.1s 0.5s cubic-bezier(0.6, 0, 0.2, 1) both; }
-  .hero-trace .t-claim { animation: claim 0.35s 1.55s ease both; }
+  .hero-trace .t-thread { transform-box: fill-box; transform-origin: left center; animation: thread 1.15s 1.3s cubic-bezier(0.6, 0, 0.2, 1) both; }
+  .hero-trace .trace-s .t-thread { animation-delay: 0.5s; }
+  .hero-trace .t-claim { animation: claim 0.35s 2.45s ease both; }
+  .hero-trace .trace-s .t-claim { animation-delay: 1.55s; }
+  .hero-trace .a-stack { animation: claim 0.5s 0.1s ease both; }
+  .hero-trace .a-scan { animation: scan 0.95s 0.3s cubic-bezier(0.5, 0, 0.5, 1) both; }
+  .hero-trace .a-pass { transform-box: fill-box; transform-origin: left center; animation: thread 0.3s 1.05s ease-out both; }
+  .hero-trace .a-gate { transform-box: fill-box; transform-origin: center; animation: pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+  .hero-trace .a-g1 { animation-delay: 1.85s; } .hero-trace .a-g2 { animation-delay: 1.97s; } .hero-trace .a-g3 { animation-delay: 2.09s; }
+  .hero-trace .a-ok { transform-box: fill-box; transform-origin: center; animation: pop 0.4s 2.85s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
   @keyframes thread { from { transform: scaleX(0); } to { transform: scaleX(1); } }
   @keyframes claim { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes scan { 0% { transform: translateY(0); opacity: 0; } 12% { opacity: 1; } 55% { transform: translateY(92px); opacity: 1; } 100% { transform: translateY(46px); opacity: 0; } }
+  @keyframes pop { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 }
 @media print { .btn { background: none; color: #000; padding: 0; } }
 
@@ -259,8 +269,10 @@ body.plain .t-edge { fill: var(--muted); }
 .fp-val .v-raw { display: none; }
 .staged .fp-val .v-raw { display: block; }
 .staged .fp-val .v-adj { display: none; }
-.forest .fp-ci, .forest .fp-att { transition: opacity 0.5s ease, transform 0.5s ease; }
+.forest .fp-ci, .forest .fp-att { transition: opacity 0.35s ease, left 0.9s cubic-bezier(0.5, 0, 0.2, 1), width 0.9s cubic-bezier(0.5, 0, 0.2, 1); }
 .staged .fp-row .fp-ci, .staged .fp-row .fp-att { opacity: 0; }
+.staged .fp-row .fp-att { left: calc((var(--raw) - var(--min)) / var(--span) * 100%); }
+.staged .fp-row .fp-ci { left: calc((var(--raw) - var(--min)) / var(--span) * 100%); width: 0; }
 .staged .fp-legend > span + span { display: none; }
 .staged .fp-note { display: none; }
 .staged { margin-bottom: 1rem; }
@@ -270,6 +282,72 @@ body.plain .t-edge { fill: var(--muted); }
 .sec p em { font-style: italic; }
 .facts { margin-top: 1.6rem; }
 @media print { .stage-btn { display: none !important; } .stage-2.is-hidden { display: block; } }
+
+/* Figures sit on a lighter plate, a little wider than the text */
+:root { --plate: #FBFCFD; }
+@media (prefers-color-scheme: dark) { :root { --plate: #172238; } }
+.plate {
+  background: var(--plate); border: 1px solid var(--rule); border-radius: 6px;
+  padding: 1.35rem 1.5rem 1.25rem; max-width: min(100%, calc(var(--measure) + 7rem)) !important;
+}
+ol.pipe.plate { padding: 1.6rem 1.5rem 1.25rem; }
+ol.pipe.plate li::before { top: 0.3rem; }
+.corpus.plate { padding-top: 1rem; padding-bottom: 1rem; }
+.forest.plate .fp-row:first-of-type { border-top: 0; }
+.forest.plate .fp-legend { padding-bottom: 0.9rem; margin-bottom: 0; border-bottom: 1px solid var(--rule); }
+.hero-trace .t-top, .hero-trace .a-stack .t-page { fill: var(--paper); }
+.a-scan { fill: var(--ink); opacity: 0; }
+@media (max-width: 760px) { .plate, ol.pipe.plate { padding: 1.05rem 1rem 1rem; border-radius: 5px; } ol.pipe.plate { padding-bottom: 0.2rem; } }
+@media print { .plate { background: none; border: 0; padding: 0; } }
+
+/* Reading progress: the thread runs along the header as you read */
+.progress {
+  position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; transform: scaleX(0); transform-origin: left center;
+  background: linear-gradient(to bottom, var(--mark) calc(100% - 1px), var(--edge) calc(100% - 1px));
+  pointer-events: none;
+}
+body.plain .progress { background: var(--muted); height: 1px; }
+@media (max-width: 760px) { .progress { display: none; } }
+@media print { .progress { display: none; } }
+
+/* Figures draw themselves once, when they come into view */
+@media (prefers-reduced-motion: no-preference) {
+  .js .corpus.anim .cp-marks { clip-path: inset(0 100% 0 0); transition: clip-path 1.1s cubic-bezier(0.5, 0, 0.2, 1); }
+  .js .corpus.anim.in .cp-marks { clip-path: inset(0 0 0 0); }
+  .js .corpus.anim .cp-row:nth-child(2) .cp-marks { transition-delay: 0.12s; }
+  .js .corpus.anim .cp-row:nth-child(3) .cp-marks { transition-delay: 0.24s; }
+  .js .corpus.anim .cp-row:nth-child(4) .cp-marks { transition-delay: 0.36s; }
+  .js .corpus.anim .cp-row:nth-child(5) .cp-marks { transition-delay: 0.48s; }
+  .js .corpus.anim .cp-row:nth-child(6) .cp-marks { transition-delay: 0.6s; }
+  .js .corpus.anim .cp-row:nth-child(7) .cp-marks { transition-delay: 0.72s; }
+
+  .js ol.pipe.anim li::before { transform: scaleX(0); transform-origin: left center; transition: transform 0.5s linear; }
+  .js ol.pipe.anim li::after { transform: scale(0); transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1); }
+  .js ol.pipe.anim li b, .js ol.pipe.anim li span { opacity: 0; transition: opacity 0.4s ease; }
+  .js ol.pipe.anim.in li::before { transform: scaleX(1); }
+  .js ol.pipe.anim.in li::after { transform: scale(1); }
+  .js ol.pipe.anim.in li b, .js ol.pipe.anim.in li span { opacity: 1; }
+  .js ol.pipe.anim li:nth-child(2)::before, .js ol.pipe.anim li:nth-child(2)::after, .js ol.pipe.anim li:nth-child(2) b, .js ol.pipe.anim li:nth-child(2) span { transition-delay: 0.5s; }
+  .js ol.pipe.anim li:nth-child(3)::before, .js ol.pipe.anim li:nth-child(3)::after, .js ol.pipe.anim li:nth-child(3) b, .js ol.pipe.anim li:nth-child(3) span { transition-delay: 1s; }
+  .js ol.pipe.anim li:nth-child(4)::before, .js ol.pipe.anim li:nth-child(4)::after, .js ol.pipe.anim li:nth-child(4) b, .js ol.pipe.anim li:nth-child(4) span { transition-delay: 1.5s; }
+
+  .js .sm.anim .sm-plot svg { clip-path: inset(-10px 100% -10px -10px); transition: clip-path 1.2s cubic-bezier(0.5, 0, 0.2, 1); }
+  .js .sm.anim.in .sm-plot svg { clip-path: inset(-10px -10px -10px -10px); }
+  .js .sm.anim .sm-dot, .js .sm.anim .sm-v { opacity: 0; transition: opacity 0.3s ease; }
+  .js .sm.anim.in .sm-dot, .js .sm.anim.in .sm-v { opacity: 1; }
+  .js .sm.anim .sm-dot:nth-of-type(1), .js .sm.anim .sm-v:nth-of-type(1) { transition-delay: 0.1s; }
+  .js .sm.anim .sm-dot:nth-of-type(2), .js .sm.anim .sm-v:nth-of-type(2) { transition-delay: 0.6s; }
+  .js .sm.anim .sm-dot:nth-of-type(3), .js .sm.anim .sm-v:nth-of-type(3) { transition-delay: 1.1s; }
+
+  .js .dumb.anim .fp-att { transition: left 1s cubic-bezier(0.5, 0, 0.2, 1) 0.2s; }
+  .js .dumb.anim .fp-ci { transition: left 1s cubic-bezier(0.5, 0, 0.2, 1) 0.2s, width 1s cubic-bezier(0.5, 0, 0.2, 1) 0.2s; }
+  .js .dumb.anim:not(.in) .fp-att { left: calc((var(--raw) - var(--min)) / var(--span) * 100%); }
+  .js .dumb.anim:not(.in) .fp-ci { left: calc((var(--raw) - var(--min)) / var(--span) * 100%); width: 0; }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+  .js ol.pipe.anim li::before { transform: scaleY(0); transform-origin: center top; }
+  .js ol.pipe.anim.in li::before { transform: scaleY(1); }
+}
 
 /* Index: where you are on the page */
 .top { position: sticky; top: 0; z-index: 5; background: var(--paper); box-shadow: 0 1px 0 var(--rule); }
@@ -636,6 +714,7 @@ footer p { grid-column: 2; margin: 0; max-width: var(--measure); }
 <div class="page" id="top">
 
   <header class="top">
+    <i class="progress" aria-hidden="true"></i>
     <a class="name" href="#top">Alejandro González-Caro</a>
     <nav class="index" aria-label="On this page">
       <a href="#how">What I build</a>
@@ -656,28 +735,27 @@ footer p { grid-column: 2; margin: 0; max-width: var(--measure); }
     <p class="lead">AI can now read more than any team, and sound sure about all of it. The hard part is knowing when to believe it. I am a data scientist who builds that check in, at the <a class="src" href="https://ieu.greenclimate.fund/content/alejandro-gonz-lez-caro">Independent Evaluation Unit of the Green Climate Fund</a> and, for seven years before, at <a class="src" href="https://migrantmoney.uncdf.org/team-member/alejandro-gonzalez-caro/">UNCDF on remittances and financial inclusion</a>.</p>
     <p class="rule-note">This page follows the rule I apply to my own tools. Every highlighted claim links to a public source, and where there is none yet, I say so.</p>
     <figure class="trace hero-trace">
-        <svg class="trace-w" viewBox="0 0 1100 132" role="img" aria-label="Diagram: a highlighted passage on a source page is carried through three conditions and arrives as a claim that a person accepts or overrules.">
+        <svg class="trace-w" viewBox="0 0 1100 136" role="img" aria-label="Diagram: from a stack of documents, one highlighted passage is carried through three conditions and arrives as a claim that a person accepts or overrules.">
+          <g class="a-stack"><rect class="t-page" x="9" y="9" width="92" height="124" rx="3"/><rect class="t-page" x="5" y="5" width="92" height="124" rx="3"/></g>
           <g class="t-thread"><rect class="t-mark" x="84" y="63" width="652" height="6"/><rect class="t-edge" x="84" y="68" width="652" height="1.5"/></g>
-          <rect class="t-page" x="1" y="1" width="92" height="124" rx="3"/>
+          <rect class="t-page t-top" x="1" y="1" width="92" height="124" rx="3"/>
           <g class="t-bar">
             <rect x="12" y="16" width="56" height="5"/><rect x="12" y="28" width="70" height="5"/><rect x="12" y="40" width="64" height="5"/>
             <rect x="12" y="86" width="70" height="5"/><rect x="12" y="98" width="52" height="5"/><rect x="12" y="110" width="62" height="5"/>
           </g>
-          <rect class="t-mark" x="9" y="57" width="76" height="18"/>
-          <rect class="t-edge" x="9" y="73.5" width="76" height="1.5"/>
+          <rect class="a-scan" x="6" y="12" width="82" height="13" rx="2"/>
+          <g class="a-pass"><rect class="t-mark" x="9" y="57" width="76" height="18"/><rect class="t-edge" x="9" y="73.5" width="76" height="1.5"/></g>
           <g class="t-ink-bar"><rect x="12" y="63" width="70" height="5"/></g>
-          <g class="t-line">
-            <path d="M385 28V55M385 77V104M440 28V55M440 77V104M495 28V55M495 77V104"/>
-            <circle cx="385" cy="13" r="8"/><circle cx="440" cy="13" r="8"/><circle cx="495" cy="13" r="8"/>
-            <path d="M381 13l3 3 5-6M436 13l3 3 5-6M491 13l3 3 5-6"/>
-          </g>
+          <g class="t-line"><path d="M385 28V55M385 77V104M440 28V55M440 77V104M495 28V55M495 77V104"/></g>
+          <g class="t-line a-gate a-g1"><circle cx="385" cy="13" r="8"/><path d="M381 13l3 3 5-6"/></g>
+          <g class="t-line a-gate a-g2"><circle cx="440" cy="13" r="8"/><path d="M436 13l3 3 5-6"/></g>
+          <g class="t-line a-gate a-g3"><circle cx="495" cy="13" r="8"/><path d="M491 13l3 3 5-6"/></g>
           <g class="t-claim">
             <rect class="t-mark" x="734" y="53" width="150" height="26"/>
             <rect class="t-edge" x="734" y="77.5" width="150" height="1.5"/>
             <g class="t-ink-bar"><rect x="744" y="63" width="130" height="5"/></g>
-            <circle class="t-fill" cx="746" cy="108" r="11"/>
-            <path class="t-tick" d="M740.5 108l4 4 7-8.5"/>
             <g class="t-line"><circle cx="778" cy="108" r="11"/><path d="M773.5 103.5l9 9M782.5 103.5l-9 9"/></g>
+            <g class="a-ok"><circle class="t-fill" cx="746" cy="108" r="11"/><path class="t-tick" d="M740.5 108l4 4 7-8.5"/></g>
           </g>
         </svg>
         <svg class="trace-s" viewBox="0 0 600 150" role="img" aria-label="Diagram: a highlighted passage on a source page is carried through three conditions and arrives as a claim that a reviewer accepts or overrules.">
@@ -718,7 +796,7 @@ footer p { grid-column: 2; margin: 0; max-width: var(--measure); }
       <div><b>Numbers</b><span>Portfolio and results data, modelled and tested, with the uncertainty shown.</span></div>
       <div><b>Products</b><span>Internal tools and pipelines that teams use day to day.</span></div>
     </div>
-    <p class="acts"><a class="btn" href="https://www.linkedin.com/in/alejandro-gonzalez-caro/">Message me on LinkedIn</a><a class="plainlink" href="#how">See what I build</a></p>
+    <p class="acts"><a class="btn" href="https://www.linkedin.com/in/alejandro-gonzalez-caro/">Connect on LinkedIn</a><a class="plainlink" href="#how">See what I build</a></p>
   </div>
 
   <section class="sec" id="how" aria-labelledby="s1">
@@ -747,7 +825,7 @@ footer p { grid-column: 2; margin: 0; max-width: var(--measure); }
 
       <h4>The reading</h4>
       <p>First, read everything. Each mark is one document.</p>
-      <div class="corpus" id="corpus">
+      <div class="corpus plate anim" id="corpus">
         <div class="cp-row" data-n="867"><span class="cp-lab">Readiness proposals</span><span class="cp-n">867</span><span class="cp-marks" aria-hidden="true"></span></div>
         <div class="cp-row" data-n="707"><span class="cp-lab">Annual performance reports</span><span class="cp-n">707</span><span class="cp-marks" aria-hidden="true"></span></div>
         <div class="cp-row" data-n="352"><span class="cp-lab">Funding proposals</span><span class="cp-n">352</span><span class="cp-marks" aria-hidden="true"></span></div>
@@ -758,7 +836,7 @@ footer p { grid-column: 2; margin: 0; max-width: var(--measure); }
       </div>
 
       <h4>The pipeline</h4>
-      <ol class="pipe">
+      <ol class="pipe plate anim">
         <li><b>Filter</b><span>Documents under 500 characters are dropped.</span></li>
         <li><b>Retrieve</b><span>Text is cut into chunks of 500 to 700 words and matched to each question with sentence embeddings.</span></li>
         <li><b>Extract</b><span>A language model, GPT-4o at the time, fills a fixed schema and must quote the passage it relied on.</span></li>
@@ -771,7 +849,7 @@ footer p { grid-column: 2; margin: 0; max-width: var(--measure); }
       <p>With the reading done, each of the 352 projects could be placed on a four-tier ladder, from paperwork at approval to documented outcomes. Then came the obvious comparison: projects approved after the policy against those approved before.</p>
       <p class="stage-1">At first glance the news is mixed. More projects complied and designed for gender, but fewer reached women during delivery and fewer documented outcomes. It looks as if the policy improved the paperwork and nothing else.</p>
 
-      <div class="forest" id="reveal">
+      <div class="forest plate" id="reveal">
         <div class="fp-legend" aria-hidden="true">
           <span><i class="fp-raw"></i>Raw comparison</span>
           <span><i class="fp-key"><i class="fp-ci"></i><i class="fp-att"></i></i>Reweighted to the same portfolio mix, with 95% interval</span>
@@ -815,7 +893,7 @@ footer p { grid-column: 2; margin: 0; max-width: var(--measure); }
       <p>The <a class="src" href="https://ieu.greenclimate.fund/sites/default/files/document/fourth-evaluability-assessment.pdf">Fourth Evaluability Assessment</a>, which I co-authored, rated 286 approved projects on 20 such questions. Each answer is a risk rating, and the ratings combine into an index from 1 to 5, where lower is better.</p>
 
       <h4>Risk by funding period</h4>
-      <div class="sm">
+      <div class="sm plate anim">
         <div class="sm-p">
           <b>Theory of change</b>
           <div class="sm-plot" role="img" aria-label="Theory of change: risk index 2.62 in 2015 to 2019, 2.57 in 2020 to 2023, 1.96 in 2024.">
@@ -852,7 +930,7 @@ footer p { grid-column: 2; margin: 0; max-width: var(--measure); }
       <p class="fig-note">Mean risk index on each of four dimensions, for projects approved in 2015&ndash;19 (121), 2020&ndash;23 (121) and 2024 (44). Source: <a class="src" href="https://ieu.greenclimate.fund/sites/default/files/document/fourth-evaluability-assessment.pdf">Table 6</a>.</p>
 
       <h4>Before and after the proposal template changed</h4>
-      <div class="forest dumb">
+      <div class="forest dumb plate anim">
         <div class="fp-legend" aria-hidden="true">
           <span><i class="fp-raw"></i>Earlier template, 191 projects</span>
           <span><i class="fp-att"></i>Newer template, 95 projects</span>
@@ -961,7 +1039,7 @@ footer p { grid-column: 2; margin: 0; max-width: var(--measure); }
     <h2 id="s5">How I got here</h2>
     <div>
       <p>I trained as an economist in Madrid, then spent a year in Seoul learning Korean. My first data jobs were close to the ground: the Spanish Red Cross, then UNCDF in Myanmar, where the question was whether financial services were reaching people on low incomes.</p>
-      <p>Seven years of that taught me that a number is only as good as the trail behind it. At the Green Climate Fund the documents got longer and AI arrived. The trail still matters most.</p>
+      <p>Seven years of that taught me that a number is only as good as the trail behind it. AI was part of the work the whole time. What changed at the Green Climate Fund is that we moved large language models from pilots into production, inside published evaluations. The trail still matters most.</p>
       <dl class="facts">
         <div><dt>Now</dt><dd>Independent Evaluation Unit, Green Climate Fund, since 2024</dd></div>
         <div><dt>Before</dt><dd>UNCDF, 2017 to 2024. Spanish Red Cross, Madrid, 2016 to 2017.</dd></div>
@@ -975,8 +1053,8 @@ footer p { grid-column: 2; margin: 0; max-width: var(--measure); }
   <section class="sec" id="contact" aria-labelledby="s6">
     <h2 id="s6">Contact</h2>
     <div>
-      <p>If you have more documents than people to read them, or numbers that deserve a second look, I would like to hear about it.</p>
-      <p class="acts"><a class="btn" href="https://www.linkedin.com/in/alejandro-gonzalez-caro/">Message me on LinkedIn</a></p>
+      <p>I am always glad to compare notes with people working on the same problem: making AI and data analysis something others can check.</p>
+      <p class="acts"><a class="btn" href="https://www.linkedin.com/in/alejandro-gonzalez-caro/">Connect on LinkedIn</a></p>
     </div>
   </section>
 
@@ -1053,6 +1131,29 @@ footer p { grid-column: 2; margin: 0; max-width: var(--measure); }
     btn.parentNode.hidden = false;
     set(true);
     btn.addEventListener('click', function () { set(!chart.classList.contains('staged')); });
+  }
+
+  // Motion: figures draw once when they scroll into view; the header thread tracks reading progress.
+  document.documentElement.classList.add('js');
+  var figs = document.querySelectorAll('.anim');
+  if ('IntersectionObserver' in window) {
+    var fo = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); fo.unobserve(e.target); } });
+    }, { threshold: 0.3 });
+    Array.prototype.forEach.call(figs, function (f) { fo.observe(f); });
+  } else {
+    Array.prototype.forEach.call(figs, function (f) { f.classList.add('in'); });
+  }
+  var bar = document.querySelector('.progress');
+  if (bar) {
+    var tick = false;
+    var upd = function () {
+      var h = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.transform = 'scaleX(' + (h > 0 ? Math.min(1, window.scrollY / h) : 0) + ')';
+      tick = false;
+    };
+    window.addEventListener('scroll', function () { if (!tick) { tick = true; requestAnimationFrame(upd); } }, { passive: true });
+    upd();
   }
 })();
 </script>
